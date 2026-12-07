@@ -121,10 +121,7 @@ namespace E_Commerce.Presentation.Controllers
         //===============================================================
         #region Method Get Email From Token After login
         protected string GetEmailFromToken()=> User.FindFirstValue(ClaimTypes.Email)!;
-        
-
-
-
+        //this Function انا بستخدمها عشان لو عايز اخد Email From Token وانا ببعت الRequest From Any Endpiont
         #endregion
 
 

@@ -17,8 +17,10 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
+using Microsoft.OpenApi.Models;
 using Microsoft.OpenApi.Writers;
 using StackExchange.Redis;
+using Swashbuckle.AspNetCore.SwaggerUI;
 using System.Reflection.Metadata.Ecma335;
 using System.Text;
 using System.Threading.Tasks;
@@ -39,7 +41,39 @@ namespace E_Commerce.Api
             builder.Services.AddControllers();
             // Learn more about configuring Swagger/OpenAPI at https://aka.ms/aspnetcore/swashbuckle
             builder.Services.AddEndpointsApiExplorer();
-            builder.Services.AddSwaggerGen();
+            builder.Services.AddSwaggerGen(options =>
+            {
+                options.SwaggerDoc("v1", new OpenApiInfo
+                {
+                    Title = "E-Commerce.Api",
+                    Version = "v1"
+                });
+
+                options.AddSecurityDefinition("Bearer", new OpenApiSecurityScheme
+                {
+                    Name = "Authorization",
+                    Type = SecuritySchemeType.ApiKey,
+                    Scheme = "bearer",
+                    BearerFormat = "JWT",
+                    In = ParameterLocation.Header,
+                    Description = "Enter your JWT Access Token Example: \"Authorization:Bearer{token}\""
+                });
+
+                options.AddSecurityRequirement(new OpenApiSecurityRequirement
+    {
+        {
+            new OpenApiSecurityScheme
+            {
+                Reference = new OpenApiReference
+                {
+                    Type = ReferenceType.SecurityScheme,
+                    Id = "Bearer"
+                }
+            },
+            Array.Empty<string>()
+        }
+    });
+            });
             #endregion
             //============================================
             #region Inject Dependency For DbContext
@@ -185,6 +219,8 @@ namespace E_Commerce.Api
             #endregion
             //============================================
             #region Configuration using MiddleWare
+
+            #region Custom Middleware
             //this First Middleware يعدى عليها الrequest
             // Configure the HTTP request pipeline.
             //app.Use(async (context, next) =>
@@ -203,7 +239,10 @@ namespace E_Commerce.Api
             //           Error=$"An Expected Error : {ex.Message}"
             //       });//write Expcetion in Json
             //    }
-            //});
+            //}); 
+            #endregion
+
+
             app.UseMiddleware<ExceptionHandlerMiddleware>();//this Method take Any Class will be represented as middlware 
             //طب ازاى الclass اللى باعتهوله يتعمل كانه middleware=> must implement interface IMiddlware
             //حل تانى Make Constructor take RequestDelegate => Call Next Middlware then implement method Invoke take HttpContext عشان اعرف انادى على الMiddlware اللى بعدى وميكنشى فى اى مشاكل 
@@ -211,7 +250,12 @@ namespace E_Commerce.Api
             if (app.Environment.IsDevelopment())
             {
                 app.UseSwagger();
-                app.UseSwaggerUI();
+                app.UseSwaggerUI(options =>
+                {
+                    options.DisplayRequestDuration();//Display Response Time for Request in Swagger UI
+                    //options.EnableFilter();
+                    //options.DocExpansion(DocExpansion.None);//Filter Category By Name 
+                });
             }
 
             app.UseHttpsRedirection();

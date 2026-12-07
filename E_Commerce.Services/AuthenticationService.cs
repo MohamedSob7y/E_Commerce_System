@@ -1,8 +1,11 @@
-﻿using E_Commerce.Domain.Entityes.Identity_Module;
+﻿using AutoMapper;
+using E_Commerce.Domain.Entityes.Identity_Module;
 using E_Commerce.Services.Abstraction;
 using E_Commerce.Shared.Common_Responses;
 using E_Commerce.Shared.DTOS.IdentityDTOs;
+using E_Commerce.Shared.DTOS.OrderDTOs;
 using Microsoft.AspNetCore.Identity;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.IdentityModel.Tokens;
 using System;
@@ -19,14 +22,17 @@ namespace E_Commerce.Services
     public class AuthenticationService : IAuthenticationService
     {
         private readonly UserManager<ApplicationUser> _userManager;
+        private readonly IMapper _mapper;
 
         public IConfiguration _Configuration { get; }
 
         public AuthenticationService(UserManager<ApplicationUser> userManager,
-            IConfiguration configuration)
+            IConfiguration configuration,
+            IMapper mapper)
         {
             _userManager = userManager;
             _Configuration = configuration;
+            _mapper = mapper;
         }
         public async Task<Result<UserDTO>> LoginAsync(LoginDto loginDto)
         {
@@ -126,6 +132,52 @@ namespace E_Commerce.Services
 
                 return Error.NotFound("User.NotFound", $"User With This Email {Email} is Not Found");
             return new UserDTO(user.Email!, user.DisplayName, await CreateTokenAsync(user));
+        }
+
+        public async Task<Result<AddressDto>> GetAddressAsync(string email)
+        {
+            //var user=await _userManager.FindByEmailAsync(email);//return User من غير اى بيانات  => دى بتجيب Users بتاع الايميل دا 
+            //Solving This Problem => Use Include For Address
+            var user = await _userManager.Users.Include(u => u.Address).FirstOrDefaultAsync(u => u.Email == email);//كدة انا عملت load for Data For this User بدل ماكنت برجع الUser من غير اى داتا انا عملت load للداتا بتاعته فى الMemory
+            //عملت include for address لان الaddress فى table لوحده فلازم اعمل include انما و owned يعنى ينزل فى نفس table User ساعتها متعملشى include 
+            if (user is null)
+                return Error.NotFound("User.NotFound", $"User With This Email {email} is Not Found");
+
+            if (user.Address is null)
+                return Error.NotFound("User.Address.NotFound", $"User With This Email {email} is Not Found Address");
+
+            return _mapper.Map<Address, AddressDto>(user.Address);
+
+        }
+
+        public async Task<Result<AddressDto>> UpdateUserAddressAsync(string email, AddressDto addressDto)
+        {
+            //var user=await _userManager.FindByEmailAsync(email);//return User من غير اى بيانات  => دى بتجيب Users بتاع الايميل دا 
+            //Solving This Problem => Use Include For Address
+            var user = await _userManager.Users.Include(u => u.Address).FirstOrDefaultAsync(u => u.Email == email);//كدة انا عملت load for Data For this User بدل ماكنت برجع الUser من غير اى داتا انا عملت load للداتا بتاعته فى الMemory
+            //عملت include for address لان الaddress فى table لوحده فلازم اعمل include انما و owned يعنى ينزل فى نفس table User ساعتها متعملشى include 
+            if (user is null)
+                return Error.NotFound("User.NotFound", $"User With This Email {email} is Not Found");
+
+            if (user.Address is not null)
+            {
+                //عايز اعدل على نفس الobject اللى موجود اصلا معملشى اى object جديد 
+                user.Address.FirstName = addressDto.FirstName;
+                user.Address.LastName = addressDto.LastName;
+                user.Address.Street = addressDto.Street;
+                user.Address.City = addressDto.City;
+                user.Address.Country = addressDto.Country;
+
+
+                //هنا انا بعدل على نفس الobject اللى موجود مش بعمل object جديد 
+            }
+            else
+            {
+                user.Address = _mapper.Map<AddressDto, Address>(addressDto);//هنا بقا لو مش موجود الobject بتاع الaddress انا اللى هعمله Automatic using Mapper
+            }
+
+            return _mapper.Map<Address, AddressDto>(user.Address);
+
         }
     }
 }
