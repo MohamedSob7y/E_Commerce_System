@@ -74,6 +74,33 @@ namespace E_Commerce.Api
         }
     });
             });
+
+            //Add Cores عشان احدد فى مرحلة الProduction مين يكلمنى من الclients ومين لاء 
+            //يبقى الsetting بتحدد مين يكلمنى من الclient ومين ميكلمنيش فى مرحلة الProduction 
+            //انما فى مرحلة الDevelopment بكون عاملها اى حد يقدر يكلمنى عادى مفيش مشكلة 
+            builder.Services.AddCors(options =>
+            {
+                options.AddPolicy("DevelopmentPolicy", builder =>
+                {
+                    builder.AllowAnyHeader().AllowAnyMethod()
+                           .AllowAnyOrigin(); //معناها اى حد يقدر يعمل integerat للمشروع بتاعى عادى مش حاطط customization 
+                    //يعنى اقبل اى http Request من اى client
+                    //دى كدة عملتها لاى حد فى مرحلة الDevelopment ولو عايز اغيرها احددها URL معين فى مرحلة الProduction
+                });
+            });//Add Polices للناس اللى هتتحكم وتتكلم معايا ك Project Backend
+
+            //لو عايز احدد Specific Url Client For Production Phase
+            //builder.Services.AddCors(options =>
+            //{
+            //    options.AddPolicy("ProductionPolicy", builder =>
+            //    {
+            //        builder.WithOrigins("URLofClient").WithMethods("تحدد الEndpiont اللى تكلمنى "); //معناها اى حد يقدر يعمل integerat للمشروع بتاعى عادى مش حاطط customization 
+            //        //يعنى اقبل اى http Request من اى client
+            //        //دى كدة عملتها لاى حد فى مرحلة الDevelopment ولو عايز اغيرها احددها URL معين فى مرحلة الProduction
+            //    });
+            //});
+
+
             #endregion
             //============================================
             #region Inject Dependency For DbContext
@@ -259,7 +286,8 @@ namespace E_Commerce.Api
             }
 
             app.UseHttpsRedirection();
-
+            app.UseCors("DevelopmentPolicy");//Use Cores Policy
+            //هنا بسجل ان  عايز الrequest يعدى على اpolicy  دى اللى انا عاملها فى مرحلة ال Development 
             app.UseAuthentication();
             app.UseAuthorization();//دول عشان الserver فى كل request بيبعته الClient يتاكدة من الJWT اللى باعته + Validate عليه 
             //دى المرحلة بعد ما الserverعمل الtoken For User ورجعوله 
