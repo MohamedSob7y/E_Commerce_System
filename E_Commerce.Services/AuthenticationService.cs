@@ -144,7 +144,18 @@ namespace E_Commerce.Services
                 return Error.NotFound("User.NotFound", $"User With This Email {email} is Not Found");
 
             if (user.Address is null)
-                return Error.NotFound("User.Address.NotFound", $"User With This Email {email} is Not Found Address");
+            {
+                //return Error.NotFound("User.Address.NotFound", $"User With This Email {email} is Not Found Address");
+                return new AddressDto
+                {
+                    FirstName = string.Empty,
+                    LastName = string.Empty,
+                    Street = string.Empty,
+                    City = string.Empty,
+                    Country = string.Empty
+                };
+            }
+               
 
             return _mapper.Map<Address, AddressDto>(user.Address);
 
