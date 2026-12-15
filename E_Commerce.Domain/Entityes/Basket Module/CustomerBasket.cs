@@ -21,6 +21,14 @@ namespace E_Commerce.Domain.Entityes.Basket_Module
             = new List<BasketItem>();
         //كل Basket Contain Item
         //All Cycle 1: AddProduct To Basket   2:then Make All Items in Basket For Orders    3:then make Payment for All Orders
-        
+
+
+
+        //this Information For Payment Getway
+        public int? DeliveryMethodId { get; set; }
+        public decimal ShippingPrice { get; set; }
+        public string? PaymentIntentId { get; set; }
+        public string? ClientSecret { get; set; }
+
     }
 }

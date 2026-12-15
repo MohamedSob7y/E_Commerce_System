@@ -12,6 +12,7 @@ namespace E_Commerce.Domain.Entityes.OrderModule
         public DateTimeOffset OrderDate { get; set; } = DateTimeOffset.Now;
         //بمجرد ماعمل الObject from Order in application ويتعمل الtable دا فى الDatabase => Get CurrentTime يعنى يجيب الوقت الحالى بمجرد مايتعمل عشان يبدا يشتغل 
         public OrderStatus Status { get; set; } = OrderStatus.Pending;
+        public string PaymentIntentId { get; set; } = default!;
         public OrderAddress Address { get; set; } = default!;
         public DeliveryMethod DeliveryMethod { get; set; } = default!;
         public int DeliveryMethodId { get; set; }//this FK as Delivery Method has Mutli Orders and Order has Only one Delivery Method

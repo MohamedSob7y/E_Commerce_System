@@ -13,11 +13,16 @@
 
 namespace E_Commerce.Shared.DTOS.BasketDTO
 {
-    public record BasketDTO
+    public class BasketDTO
     {
-        public string Id { get; init; } = string.Empty;
+        public string Id { get; set; } = default!;
 
-        public ICollection<BasketItemDto> Items { get; init; }
-            = new List<BasketItemDto>();
+        public ICollection<BasketItemDto> Items { get; set; } = [];
+        //Make Change This DTo Chanage From Record To Class عادى عشان انا هبعتله للBackend for Payment فباتالى فى الاول بتكون Null then محتاج اعملها Seeting عشان كدة مش هينفع تكون Record لانها مش هتكون immutable لان فى الاول Basket بيكون بصفر بعدها بيزيد عدد الOrders جواه فلازم مع Change With Payment Module اغيرها تبقى class عادى 
+
+        public int? DeliveryMethodId { get; set; }
+        public decimal ShippingPrice { get; set; }
+        public string? PaymentIntentId {  get; set; }
+        public string? ClientSecret { get; set; }
     }
 }

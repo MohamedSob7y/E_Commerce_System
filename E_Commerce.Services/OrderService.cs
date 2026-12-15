@@ -58,6 +58,10 @@ namespace E_Commerce.Services
             if (basket is null)
                 return Error.NotFound("Basket not found", $"The Basket with id : {orderDto.BasketId} is Not Found");
 
+            //Make 
+            if (basket.PaymentIntentId is null)
+                return Error.Validation("PaymentIntent is Not Found");
+
 
             //3: Creates a list of order items by fetching product details from the database and validating each product.
             List<OrderItems> orderItems = new List<OrderItems>();
@@ -80,12 +84,22 @@ namespace E_Commerce.Services
             //5: Calculates the subtotal of the order based on the items and their quantities.
             var subtotal = orderItems.Sum(item => item.Price * item.Quantity);//عشان عايز اعرف الorder كامل بكام السعر بتاع كل واحد فى الكمية بتاعت كل حاجة 
 
+            var orderSpec = new OrderWithPaymentIntentSpecification(basket.PaymentIntentId);
+            var OrderExsistWithThisPaymentIntent =
+                await _uniteofWork.GetRepository<Order, Guid>()
+                .GetByIdAsync(orderSpec);
+            if (OrderExsistWithThisPaymentIntent is not null)
+                _uniteofWork.GetRepository<Order, Guid>()
+                   .Delete(OrderExsistWithThisPaymentIntent);
+
+
             //6: Creates a new Order with all relevant details.
             var order = new Order
             {
                 UserEmail = email,//take this Email From Token عشان كدة مش محتاج اعمل Validate عليه
                 Address = orderaddress,
                 DeliveryMethod = deliverymethod,
+                PaymentIntentId=basket.PaymentIntentId,
                 Items = orderItems,
                 SubTotal = subtotal,
 
@@ -120,13 +134,13 @@ namespace E_Commerce.Services
         {
             //Get AllOrders For Specific User Take This Email From Token
             //محتاج اكون Query For Db عشان retrive All Orders From Database So Use => Specification Design Pattern
-            var orderSpec=new OrderSpecification(email);//Generate Query عشان يعمل كل الQuery اللى موجودة جواه فى الDb
-            var orders =await _uniteofWork.GetRepository<Order, Guid>().GetAllAsync(orderSpec);//Get All Orders For Specific User From Database
+            var orderSpec = new OrderSpecification(email);//Generate Query عشان يعمل كل الQuery اللى موجودة جواه فى الDb
+            var orders = await _uniteofWork.GetRepository<Order, Guid>().GetAllAsync(orderSpec);//Get All Orders For Specific User From Database
             //كدة انا عملت Fileration Orders Based on Email
-            if(!orders.Any())
+            if (!orders.Any())
                 return Error.NotFound("Orders.NotFound", $"No Orders Found For User With Email : {email}");
-            
-            var data=_mapper.Map<IEnumerable<Order>, IEnumerable<OrderToReturnDto>>(orders);
+
+            var data = _mapper.Map<IEnumerable<Order>, IEnumerable<OrderToReturnDto>>(orders);
             return Result<IEnumerable<OrderToReturnDto>>.Ok(data);//Map Orders To OrderToReturnDto
         }
 
@@ -136,7 +150,7 @@ namespace E_Commerce.Services
             var orderSpec = new OrderSpecification(Id, email);
             var order = await _uniteofWork.GetRepository<Order, Guid>().GetByIdAsync(orderSpec);//Get Order By Id For Specific User From Database
             //كدة انا عملت Fileration Orders Based on Email + Id + Include OrderItem+ DeliveryMethod For this Order
-            if(order is null)
+            if (order is null)
                 return Error.NotFound("Order.NotFound", $"No Order Found For User With Email : {email} And Order Id : {Id}");
 
             var data = _mapper.Map<Order, OrderToReturnDto>(order);

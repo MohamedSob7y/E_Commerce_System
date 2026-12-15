@@ -11,7 +11,7 @@ namespace E_Commerce.Domain.Entityes
         public string Name { get; set; } = default!;//default =null  ! is null Forgiven Operator
         public string Description { get; set; } = null!;
         public string PictureURL { get; set; } = null!;
-        public decimal? Price { get; set; }
+        public decimal Price { get; set; }
         //===================================================
         #region Relation
         public ProductBrand ProductBrand { get; set; } = null!;//is Mandatory

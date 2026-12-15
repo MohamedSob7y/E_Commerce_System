@@ -180,6 +180,11 @@ namespace E_Commerce.Api
             builder.Services.AddScoped<IOrderService, OrderService>();
             #endregion
             //============================================
+            #region Inject object From IPayment Service 
+            builder.Services.AddScoped<IPaymentService,PaymentService>();
+
+            #endregion
+            //============================================
             #region Set Setting Of Message Validation Error اللى راجعة 
             builder.Services.Configure<ApiBehaviorOptions>
                    (options =>
