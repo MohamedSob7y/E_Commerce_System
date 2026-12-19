@@ -1526,3 +1526,45 @@ The project focuses not only on implementing E-Commerce functionality, but also 
 # 👨‍💻 Author
 
 Developed as a backend E-Commerce project using **ASP.NET Core .NET 8**, **SQL Server**, **Entity Framework Core**, **Redis**, and modern backend architecture and design patterns.
+
+
+
+==============================================================================================================================
+==============================================================================================================================
+To Open Redis DB
+==============================================================================================================================
+==============================================================================================================================
+
+For Open Connection With Redis DB
+
+Step 1 — Open CMD
+افتح Command Prompt في Windows.
+Step 2 — Check WSL
+wsl -l -v
+
+
+Step 3 — Start Ubuntu
+wsl -d Ubuntu
+
+
+Step 4 — Start Redis Server
+sudo service redis-server start
+
+
+اكتب الباسورد لو طلبه منك.
+Step 5 — Open Redis CLI
+redis-cli
+
+
+Step 6 — Test Redis Connection
+ping
+
+
+النتيجة المطلوبة:
+Redis CLI
+
+127.0.0.1:6379> ping
+
+PONG
+Redis is running successfully
+
