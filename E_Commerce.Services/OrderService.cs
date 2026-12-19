@@ -51,7 +51,7 @@ namespace E_Commerce.Services
         {
 
             //1: Maps the provided shipping address to the order address entity.
-            var orderaddress = _mapper.Map<AddressDto, OrderAddress>(orderDto.Address);//علمه فى Order Profile
+            var orderaddress = _mapper.Map<AddressDto, OrderAddress>(orderDto.ShipToAddress);//علمه فى Order Profile
 
             //2: Retrieves the basket and validates its existence.
             var basket = await _BasketRepository.GetBasketAsync(orderDto.BasketId);

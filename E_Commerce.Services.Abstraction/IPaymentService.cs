@@ -12,5 +12,6 @@ namespace E_Commerce.Services.Abstraction
     {
         //دى شغالة Async لانها Integerated Service ودى من حالات استخدام الAsync
         Task<Result<BasketDTO>>CreateOrUpdatePaymentAsync(string basketId);
+        Task UpdateOrderPaymentStatus(string request, string stripeSignature);
     }
 }

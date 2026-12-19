@@ -4,11 +4,13 @@ using E_Commerce.Domain.Entityes;
 using E_Commerce.Domain.Entityes.Basket_Module;
 using E_Commerce.Domain.Entityes.OrderModule;
 using E_Commerce.Services.Abstraction;
+using E_Commerce.Services.Specifications.OrderSpecification;
 using E_Commerce.Shared.Common_Responses;
 using E_Commerce.Shared.DTOS.BasketDTO;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Options;
 using Stripe;
+using Stripe.Forwarding;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -88,7 +90,8 @@ namespace E_Commerce.Services
                 {
                     Amount = Amount,
                     Currency = "USD",
-                    PaymentMethodTypes = ["card"]
+                    //PaymentMethodTypes = ["card"]
+                    AllowedPaymentMethodTypes = ["card"]
                 };
                 //Make Validation عشان تعرف ان اللى بيستخدمها عامل Account عليها وعنده Key منها 
                 var paymentintent = await stripeservice.CreateAsync(options);
@@ -108,6 +111,36 @@ namespace E_Commerce.Services
             await _BasketRepository.CreateorUpdateBasketAsync(basket);
             //return To Frontend
             return _Mapper.Map<CustomerBasket, BasketDTO>(basket);
+
+        }
+
+        //this Service For Make Endpiont Webhook In Payment 
+        public async Task UpdateOrderPaymentStatus(string request, string stripeSignature)
+        {
+            var endpiontSecret = _configuration["Stripe:EndpiontSecret"];
+            var stripeEvent = EventUtility.ConstructEvent(request, stripeSignature, endpiontSecret);
+            var paymentintent = stripeEvent.Data.Object as PaymentIntent;
+            var order = await _uniteofWork.GetRepository<Order, Guid>()
+                   .GetByIdAsync(new OrderWithPaymentIntentSpecification(paymentintent!.Id));
+            if (stripeEvent.Type == EventTypes.PaymentIntentSucceeded)
+            {
+                order.Status = OrderStatus.PatmentReceived;
+                _uniteofWork.GetRepository<Order, Guid>()
+                    .Update(order);
+                await _uniteofWork.SaveChangesAsync();
+            }
+            else if (stripeEvent.Type == EventTypes.PaymentIntentPaymentFailed)
+            {
+                order.Status = OrderStatus.PatmentRFailed;
+                _uniteofWork.GetRepository<Order, Guid>()
+                    .Update(order);
+                await _uniteofWork.SaveChangesAsync();
+
+            }
+            else
+            {
+                Console.WriteLine("Unhandled event type: {0}", stripeEvent.Type);
+            }
 
         }
     }

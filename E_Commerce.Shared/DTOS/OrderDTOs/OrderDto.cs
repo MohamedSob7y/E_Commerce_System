@@ -11,7 +11,7 @@ namespace E_Commerce.Shared.DTOS.OrderDTOs
         public string BasketId { get; init; }
         public int DeliveryMethodId { get; init; } 
         
-        public AddressDto Address { get; init; }
+        public AddressDto ShipToAddress { get; init; }
 
     }
 }
